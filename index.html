@@ -1,13 +1,22 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aksiya skaneri</title>
+<title>Aksiya skaneri PRO</title>
 <style>
-:root{--bg:#0e1411;--panel:#16201a;--line:#27382d;--tx:#e8efe9;--mut:#8da296;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}
+:root{
+--bg:#0e1411;--panel:#16201a;--line:#27382d;
+--tx:#e8efe9;--mut:#8da296;--ok:#4ade80;
+--warn:#fbbf24;--bad:#f87171;--blue:#60a5fa
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif;padding:14px;max-width:760px;margin:auto}
+body{
+margin:0;background:var(--bg);color:var(--tx);
+font:15px/1.45 system-ui,sans-serif;
+padding:14px;max-width:760px;margin:auto
+}
 h1{font-size:22px;margin:4px 0 14px}
 h2{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
@@ -16,11 +25,15 @@ h2{font-size:15px;margin:0 0 8px;color:var(--mut);font-weight:600}
 .chip.on{border-color:var(--ok);background:#1d3a28;color:var(--ok)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label{display:block;font-size:13px;color:var(--mut)}
-input,textarea{width:100%;margin-top:4px;background:#0b110d;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
+input,textarea{
+width:100%;margin-top:4px;background:#0b110d;color:var(--tx);
+border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit
+}
 textarea{min-height:60px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 button.main{background:var(--ok);color:#06210f;border:0;border-radius:8px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer}
 button.sec{background:none;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:11px 16px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5}
 .bar{height:6px;background:#0b110d;border-radius:4px;overflow:hidden;margin:10px 0 4px}
 .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
 .st{font-size:13px;color:var(--mut)}
@@ -28,55 +41,105 @@ button.sec{background:none;color:var(--tx);border:1px solid var(--line);border-r
 .card:last-child{border:0}
 .sym{font-weight:700;font-size:17px}
 .tag{font-size:12px;padding:2px 8px;border-radius:6px;margin-left:6px}
-.tag.b{background:#3a2f0f;color:var(--warn)}.tag.m{background:#1d3a28;color:var(--ok)}
+.tag.b{background:#3a2f0f;color:var(--warn)}
+.tag.m{background:#1d3a28;color:var(--ok)}
+.tag.p{background:#152e48;color:var(--blue)}
+.tag.l{background:#3a2f0f;color:var(--warn)}
 .r{text-align:right;font-size:13px;color:var(--mut)}
-a{color:inherit}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--ok)}
+.mode{flex:1;min-width:100px}
+.mode.on{background:#1d3a28;border-color:var(--ok);color:var(--ok)}
+.metric{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.metric div{background:#0b110d;padding:9px;border-radius:8px;text-align:center}
+.metric strong{display:block;font-size:19px}
+.metric span{font-size:11px;color:var(--mut)}
+@media(max-width:430px){.grid{grid-template-columns:1fr 1fr}.card{font-size:13px}.r{font-size:12px}}
 </style>
 </head>
 <body>
-<h1>Aksiya skaneri: minimum va breakout</h1>
+
+<h1>📈 Aksiya skaneri PRO</h1>
 
 <div class="box">
-  <h2>Kompaniya hajmi (market cap)</h2>
-  <div class="chips" id="caps"></div>
-  <h2 style="margin-top:12px">Sektorlar</h2>
-  <div class="chips" id="secs"></div>
-  <label style="margin-top:12px">Qo‘shimcha tickerlar (vergul bilan, ixtiyoriy)
-    <textarea id="extra" placeholder="MXL, ALAB, INOD"></textarea></label>
-  <div class="st" id="cnt" style="margin-top:6px"></div>
+<h2>Kompaniya hajmi (Market Cap)</h2>
+<div class="chips" id="caps"></div>
+<h2 style="margin-top:12px">Sektorlar</h2>
+<div class="chips" id="secs"></div>
+<label style="margin-top:12px">
+Qo‘shimcha tickerlar (vergul bilan, ixtiyoriy)
+<textarea id="extra" placeholder="MXL, ALAB, INOD"></textarea>
+</label>
+<div class="st" id="cnt" style="margin-top:6px"></div>
 </div>
 
 <div class="box">
-  <h2>Sozlamalar</h2>
-  <div class="grid">
-    <label>Minimumlar farqi, % (maks.)<input id="pDiff" type="number" value="2" step="0.1"></label>
-    <label>Maksimum balandligi, % (min.)<input id="pH" type="number" value="3" step="0.1"></label>
-    <label>Pivot oynasi (shamlar)<input id="pWin" type="number" value="3"></label>
-    <label>Oxirgi minimum necha sham ichida<input id="pRec" type="number" value="15"></label>
-    <label>Minimumdan masofa, % (maks.)<input id="pDist" type="number" value="2" step="0.1"></label>
-    <label>Bir vaqtda so‘rovlar<input id="pPar" type="number" value="10" min="1" max="20"></label>
-  </div>
-  <label class="row" style="margin-top:10px"><input id="auto" type="checkbox" style="width:auto;margin:0"> Har 5 daqiqada avtomatik yangilash</label>
-  <div class="row" style="margin-top:12px">
-    <button class="main" id="go">Skanerlash</button>
-    <button class="sec" id="stop">To‘xtatish</button>
-  </div>
-  <div class="bar"><i id="pb"></i></div>
-  <div class="st" id="msg">Tayyor.</div>
+<h2>SKANERLASH REJIMI</h2>
+<div class="chips" id="modes">
+<button class="chip mode on" data-mode="b">BREAKOUT</button>
+<button class="chip mode" data-mode="p">PRE-BREAKOUT</button>
+<button class="chip mode" data-mode="l">NEAR-LOW</button>
+</div>
+
+<div id="lowSettings" style="display:none;margin-top:12px">
+<div class="grid">
+<label>Minimum davri (hafta)
+<input id="lowWeeks" type="number" value="52" min="4" max="520">
+</label>
+<label>Minimumdan masofa (%) 
+<input id="lowDist" type="number" value="2" min="0" max="100" step="0.1">
+</label>
+</div>
+<div class="st" style="margin-top:6px">
+Faqat NEAR-LOW rejimiga tegishli. Masalan, 104 hafta = 2 yil.
+</div>
+</div>
 </div>
 
 <div class="box">
-  <div class="chips" id="tabs" style="margin-bottom:8px"></div>
-  <div id="out"><span class="st">Hozircha natija yo‘q. Skanerlashni bosing.</span></div>
+<h2>Sozlamalar</h2>
+<div class="grid">
+<label>Minimumlar farqi, % (maks.)
+<input id="pDiff" type="number" value="2" step="0.1"></label>
+<label>Maksimum balandligi, % (min.)
+<input id="pH" type="number" value="3" step="0.1"></label>
+<label>Pivot oynasi (shamlar)
+<input id="pWin" type="number" value="3"></label>
+<label>Oxirgi minimum necha sham ichida
+<input id="pRec" type="number" value="15"></label>
+<label>Minimumdan masofa, % (maks.)
+<input id="pDist" type="number" value="2" step="0.1"></label>
+<label>Bir vaqtda so‘rovlar
+<input id="pPar" type="number" value="10" min="1" max="20"></label>
+</div>
+<label class="row" style="margin-top:10px">
+<input id="auto" type="checkbox" style="width:auto;margin:0">
+Har 5 daqiqada avtomatik yangilash
+</label>
+<div class="row" style="margin-top:12px">
+<button class="main" id="go">Skanerlash</button>
+<button class="sec" id="stop">To‘xtatish</button>
+</div>
+<div class="bar"><i id="pb"></i></div>
+<div class="st" id="msg">Tayyor.</div>
+</div>
+
+<div class="box">
+<div class="metric">
+<div><strong id="total">0</strong><span>Topilgan</span></div>
+<div><strong id="checked">0</strong><span>Tekshirilgan</span></div>
+<div><strong id="errors">0</strong><span>Xatolar</span></div>
+</div>
+<div class="chips" id="tabs" style="margin-bottom:8px"></div>
+<div id="out"><span class="st">Hozircha natija yo‘q. Skanerlashni bosing.</span></div>
 </div>
 
 <script>
-// Aksiyalar ro‘yxati: sektor -> tickerlar. Oxiridagi harf: M=mega(>200mlrd$), L=katta(10–200mlrd$), D=o‘rta(2–10mlrd$), S=kichik(<2mlrd$). Taxminiy, o‘zingiz tahrirlashingiz mumkin.
 const U={
 "Texnologiya":"AAPL:M MSFT:M NVDA:M AVGO:M ORCL:M CSCO:M CRM:L AMD:L ADBE:L QCOM:L INTU:L NOW:L IBM:L TXN:L MU:L AMAT:L LRCX:L KLAC:L PANW:L SNPS:L CDNS:L PLTR:L ANET:L CRWD:L ARM:L MRVL:L NXPI:L ADI:L MCHP:L WDC:L STX:L HPQ:L DELL:L HPE:L WDAY:L ADSK:L ROP:L TYL:L PTC:L FICO:L GDDY:L NET:L DDOG:L SNOW:L ZS:L TEAM:L FTNT:L MDB:L HUBS:L APP:L SHOP:L TTD:L TER:L MPWR:L COHR:L CLS:L FSLR:L CIEN:L ON:D ALAB:D SMCI:D GFS:D OKTA:D TWLO:D DOCU:D PATH:D U:D S:D CFLT:D ESTC:D GTLB:D AI:D ZM:D DT:D NTNX:D PSTG:D ENPH:D ENTG:D LITE:D FORM:D ONTO:D CAMT:D AMKR:D SITM:D CRDO:D ACLS:D MXL:S INOD:S AEHR:S WOLF:S BBAI:S",
 "Kommunikatsiya":"GOOGL:M META:M NFLX:M DIS:L CMCSA:L TMUS:L VZ:L T:L SPOT:L RBLX:L EA:L TTWO:L CHTR:L WBD:L LYV:L FOXA:L RDDT:L PINS:D SNAP:D MTCH:D OMC:D NWSA:D LUMN:S",
 "Iste'mol (tsiklik)":"AMZN:M TSLA:M HD:M MCD:L NKE:L SBUX:L LOW:L BKNG:L TJX:L ABNB:L CMG:L F:L GM:L UBER:L DASH:L ORLY:L AZO:L ROST:L MAR:L HLT:L YUM:L DHI:L LEN:L PHM:L NVR:L LULU:L DECK:L EBAY:L EXPE:L RCL:L CCL:L LVS:L TSCO:L GRMN:L CVNA:L CPNG:L MELI:L WSM:L RIVN:D ETSY:D NCLH:D WYNN:D MGM:D CZR:D DKNG:D BBY:D ULTA:D POOL:D LKQ:D APTV:D BWA:D CHWY:D RL:D TPR:D KMX:D LCID:S W:S",
-"Iste'mol (himoyalangan)":"WMT:M COST:M PG:M KO:L PEP:L PM:L MDLZ:L CL:L TGT:L KR:L MNST:L MO:L KMB:L GIS:L SYY:L HSY:L KDP:L STZ:L KHC:L EL:L KVUE:L ADM:L DG:L DLTR:L CAG:D CPB:D HRL:D SJM:D MKC:D CLX:L BG:D ELF:D CELH:D CASY:D SFM:D",
+"Iste'mol (himoyalangan)":"WMT:M COST:M PG:M KO:L PEP:L PM:L MDLZ:L CL:L TGT:L KR:L MNST:L MO:L KMB:L GIS:L SYY:L HSY:L KDP:L STZ:L KHC:L EL:L KVUE:L ADM:L DG:L DLTR:L CAG:D CPB:D HRL:D SJM:D MKC:D CLX:D BG:D ELF:D CELH:D CASY:D SFM:D",
 "Moliya":"BRK-B:M JPM:M V:M MA:M BAC:L WFC:L GS:L MS:L AXP:L BLK:L SCHW:L C:L PYPL:L COIN:L HOOD:L USB:L PNC:L TFC:L COF:L BK:L STT:L SPGI:L MCO:L ICE:L CME:L CB:L PGR:L MMC:L AON:L AIG:L MET:L PRU:L ALL:L TRV:L AFL:L FIS:L GPN:L NU:L XYZ:L KKR:L BX:L APO:L ARES:L FITB:L MTB:L NTRS:L SYF:L IBKR:L LPLA:L RJF:L AJG:L BRO:L WRB:L CINF:L HIG:L SOFI:D AFRM:D UPST:D TROW:D CFG:D HBAN:D KEY:D RF:D LC:S",
 "Sog‘liqni saqlash":"LLY:M UNH:M JNJ:M ABBV:M MRK:L TMO:L ABT:L PFE:L AMGN:L ISRG:L DHR:L GILD:L VRTX:L REGN:L BMY:L CVS:L CI:L ELV:L HUM:L SYK:L BSX:L MDT:L ZTS:L BDX:L EW:L IDXX:L IQV:L A:L RMD:L DXCM:L GEHC:L HCA:L MCK:L COR:L CAH:L BIIB:L ALNY:L INCY:L WAT:L MTD:L PODD:L MRNA:D HIMS:D ILMN:D NBIX:D EXAS:D TECH:D ALGN:D CRSP:D BEAM:D SRPT:D RVMD:D TEM:D TDOC:S NVAX:S",
 "Energetika":"XOM:M CVX:L COP:L SLB:L EOG:L OXY:L MPC:L PSX:L VLO:L KMI:L WMB:L OKE:L HAL:L BKR:L EQT:L TRGP:L LNG:L FANG:L DVN:D CTRA:D APA:D OVV:D AR:D RRC:D CHRD:D NOV:D PBF:D DINO:D",
@@ -85,93 +148,347 @@ const U={
 "Ko‘chmas mulk":"PLD:L AMT:L EQIX:L CCI:L PSA:L O:L SPG:L WELL:L DLR:L VICI:L AVB:L EQR:L CSGP:L Z:D OPEN:S",
 "Kripto va spekulyativ":"MSTR:L MARA:D RIOT:D CLSK:D IREN:D HUT:D CIFR:D WULF:D IONQ:D RGTI:D QBTS:D GME:D BTBT:S SOUN:S AMC:S BB:S"
 };
-const CAPN={M:"Mega (>200 mlrd$)",L:"Katta (10–200 mlrd$)",D:"O‘rta (2–10 mlrd$)",S:"Kichik (<2 mlrd$)"};
+
+const CAPN={
+M:"Mega (>200 mlrd$)",
+L:"Katta (10–200 mlrd$)",
+D:"O‘rta (2–10 mlrd$)",
+S:"Kichik (<2 mlrd$)"
+};
+
 const $=id=>document.getElementById(id);
-const capOn=new Set(["M","L","D","S"]),secOn=new Set(Object.keys(U));
-let filter="all",results=[],run=0,timer=null;
+const capOn=new Set(["M","L","D","S"]);
+const secOn=new Set(Object.keys(U));
+
+let mode="b",filter="all",results=[],run=0,timer=null;
 
 function chips(el,items,set,fn){
-  el.innerHTML="";
-  items.forEach(([k,t])=>{
-    const b=document.createElement("button");b.className="chip"+(set.has(k)?" on":"");b.textContent=t;
-    b.onclick=()=>{set.has(k)?set.delete(k):set.add(k);b.classList.toggle("on");fn()};
-    el.appendChild(b);
-  });
+el.innerHTML="";
+items.forEach(([k,t])=>{
+const b=document.createElement("button");
+b.className="chip"+(set.has(k)?" on":"");
+b.textContent=t;
+b.onclick=()=>{
+set.has(k)?set.delete(k):set.add(k);
+b.classList.toggle("on");
+fn();
+};
+el.appendChild(b);
+});
 }
+
 function universe(){
-  const m=new Map();
-  for(const s of secOn)for(const t of U[s].split(" ")){
-    const [sym,c]=t.split(":");if(capOn.has(c))m.set(sym,s);
-  }
-  $("extra").value.toUpperCase().split(/[\s,;]+/).filter(Boolean).forEach(x=>{if(!m.has(x))m.set(x,"Qo‘shimcha")});
-  return m;
+const m=new Map();
+for(const s of secOn){
+for(const t of U[s].split(" ")){
+const [sym,c]=t.split(":");
+if(capOn.has(c))m.set(sym,s);
 }
-function count(){$("cnt").textContent="Skanerlanadigan aksiyalar: "+universe().size+" ta"}
+}
+$("extra").value.toUpperCase().split(/[\s,;]+/).filter(Boolean)
+.forEach(x=>{
+if(/^[A-Z0-9.-]{1,12}$/.test(x)&&!m.has(x))m.set(x,"Qo‘shimcha");
+});
+return m;
+}
+
+function count(){
+$("cnt").textContent="Skanerlanadigan aksiyalar: "+universe().size+" ta";
+}
+
 chips($("caps"),Object.entries(CAPN),capOn,count);
 chips($("secs"),Object.keys(U).map(k=>[k,k]),secOn,count);
-$("extra").oninput=count;count();
+$("extra").oninput=count;
+count();
+
+document.querySelectorAll("[data-mode]").forEach(b=>{
+b.onclick=()=>{
+mode=b.dataset.mode;
+document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("on",x===b));
+$("lowSettings").style.display=mode==="l"?"block":"none";
+filter="all";
+results=[];
+render();
+$("msg").textContent="Rejim tanlandi: "+b.textContent;
+};
+});
+
+const cache=new Map();
 
 async function getJSON(url){
-  const px=[u=>u,u=>"https://corsproxy.io/?url="+encodeURIComponent(u),u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u)];
-  for(const p of px){
-    try{const r=await fetch(p(url));if(r.ok)return await r.json()}catch(e){}
-  }
-  throw new Error("yuklanmadi");
+const urls=[
+url,
+"https://corsproxy.io/?url="+encodeURIComponent(url),
+"https://api.allorigins.win/raw?url="+encodeURIComponent(url)
+];
+
+for(const u of urls){
+try{
+const r=await fetch(u,{signal:AbortSignal.timeout(12000)});
+if(r.ok)return await r.json();
+}catch(e){}
 }
-async function candles(sym){
-  const j=await getJSON("https://query1.finance.yahoo.com/v8/finance/chart/"+sym+"?range=6mo&interval=1d");
-  const r=j.chart.result[0],q=r.indicators.quote[0],o=[];
-  r.timestamp.forEach((t,i)=>{if(q.low[i]!=null&&q.high[i]!=null&&q.close[i]!=null)o.push({h:q.high[i],l:q.low[i],c:q.close[i]})});
-  return o;
+throw new Error("Ma'lumot yuklanmadi");
 }
-function analyze(d,P){
-  const n=d.length,w=P.win,piv=[];
-  if(n<w*2+5)return null;
-  for(let i=w;i<n-w;i++){
-    let ok=true;
-    for(let k=1;k<=w;k++)if(d[i].l>d[i-k].l||d[i].l>d[i+k].l){ok=false;break}
-    if(ok)piv.push(i);
-  }
-  if(piv.length<2)return null;
-  const b=piv[piv.length-1],a=piv[piv.length-2];
-  if(n-1-b>P.rec)return null;
-  const la=d[a].l,lb=d[b].l,diff=Math.abs(lb-la)/la*100;
-  if(diff>P.diff)return null;
-  let peak=0;for(let i=a;i<=b;i++)peak=Math.max(peak,d[i].h);
-  const hh=(peak-Math.min(la,lb))/Math.min(la,lb)*100;
-  if(hh<P.h)return null;
-  const c=d[n-1].c,dist=(c-lb)/lb*100;
-  if(c>peak)return{type:"b",c,low:lb,peak,diff,hh,dist};
-  if(dist<=P.dist&&c>=lb*0.98)return{type:"m",c,low:lb,peak,diff,hh,dist};
-  return null;
+
+async function candles(sym,weekly=false,weeks=52){
+const interval=weekly?"1wk":"1d";
+const range=weekly?
+(weeks<=52?"1y":weeks<=104?"2y":weeks<=260?"5y":"10y"):
+"6mo";
+
+const key=sym+"_"+interval+"_"+range;
+const old=cache.get(key);
+if(old&&Date.now()-old.time<240000)return old.data;
+
+const url="https://query1.finance.yahoo.com/v8/finance/chart/"+
+encodeURIComponent(sym)+"?range="+range+"&interval="+interval;
+
+const j=await getJSON(url);
+if(!j.chart?.result?.[0])throw new Error("Chart mavjud emas");
+
+const r=j.chart.result[0],q=r.indicators.quote[0],out=[];
+
+r.timestamp.forEach((t,i)=>{
+if(q.low[i]!=null&&q.high[i]!=null&&q.close[i]!=null){
+out.push({
+h:q.high[i],l:q.low[i],c:q.close[i],
+v:q.volume?.[i]||0,t
+});
 }
+});
+
+cache.set(key,{data:out,time:Date.now()});
+return out;
+}
+
+function analyzeBreakout(d,P){
+const n=d.length,w=P.win,piv=[];
+if(n<w*2+5)return null;
+
+for(let i=w;i<n-w;i++){
+let ok=true;
+for(let k=1;k<=w;k++){
+if(d[i].l>d[i-k].l||d[i].l>d[i+k].l){ok=false;break;}
+}
+if(ok)piv.push(i);
+}
+
+if(piv.length<2)return null;
+
+const b=piv[piv.length-1],a=piv[piv.length-2];
+if(n-1-b>P.rec)return null;
+
+const la=d[a].l,lb=d[b].l;
+const diff=Math.abs(lb-la)/la*100;
+if(diff>P.diff)return null;
+
+let peak=0;
+for(let i=a;i<=b;i++)peak=Math.max(peak,d[i].h);
+
+const hh=(peak-Math.min(la,lb))/Math.min(la,lb)*100;
+if(hh<P.h)return null;
+
+const c=d[n-1].c,dist=(c-lb)/lb*100;
+
+if(c>peak)return{type:"b",c,low:lb,peak,diff,hh,dist};
+if(dist<=P.dist&&c>=lb*.98)return{type:"m",c,low:lb,peak,diff,hh,dist};
+return null;
+}
+
+function ema(values,period){
+if(values.length<period)return 0;
+let e=values[0],k=2/(period+1);
+for(let i=1;i<values.length;i++)e=values[i]*k+e*(1-k);
+return e;
+}
+
+function analyzePreBreakout(d){
+if(d.length<60)return null;
+
+const recent=d.slice(-21,-1);
+const resistance=Math.max(...recent.map(x=>x.h));
+const low=Math.min(...recent.map(x=>x.l));
+const c=d[d.length-1].c;
+
+const distance=(resistance-c)/c*100;
+const range=(resistance-low)/low*100;
+
+if(distance<0||distance>4||range>12)return null;
+
+const closes=d.map(x=>x.c);
+const e20=ema(closes.slice(-40),20);
+const e50=ema(closes.slice(-60),50);
+
+if(!e20||!e50||e20<e50)return null;
+
+const vols=d.slice(-20).map(x=>x.v).filter(x=>x>0);
+if(vols.length<10)return null;
+
+const avg=vols.reduce((a,b)=>a+b,0)/vols.length;
+const currentVol=d[d.length-1].v;
+
+return{
+type:"p",c,low,peak:resistance,
+dist:distance,range,volume:currentVol,avgVolume:avg
+};
+}
+
+function analyzeLow(d,weeks,maxDist){
+if(d.length<weeks)return null;
+
+const period=d.slice(-weeks);
+const low=Math.min(...period.map(x=>x.l));
+const c=d[d.length-1].c;
+const dist=(c-low)/low*100;
+
+if(dist<0||dist>maxDist)return null;
+
+return{
+type:"l",c,low,
+peak:Math.max(...period.map(x=>x.h)),
+dist,weeks
+};
+}
+
 async function scan(){
-  const id=++run,m=universe(),list=[...m.keys()];
-  if(!list.length){$("msg").textContent="Hech bo‘lmasa bitta sektor va hajm tanlang.";return}
-  const P={diff:+$("pDiff").value,h:+$("pH").value,win:+$("pWin").value,rec:+$("pRec").value,dist:+$("pDist").value};
-  const par=Math.min(20,Math.max(1,+$("pPar").value||10));
-  results=[];let done=0,fail=0,idx=0;render();
-  async function worker(){
-    while(idx<list.length&&id===run){
-      const s=list[idx++];
-      try{const r=analyze(await candles(s),P);if(r){results.push({sym:s,sec:m.get(s),...r});render()}}catch(e){fail++}
-      done++;$("pb").style.width=done/list.length*100+"%";
-      $("msg").textContent=`Tekshirildi: ${done}/${list.length} · topildi: ${results.length}`+(fail?` · xato: ${fail}`:"");
-    }
-  }
-  await Promise.all(Array.from({length:par},worker));
-  if(id===run)$("msg").textContent=`Tugadi ${new Date().toLocaleTimeString()}: ${list.length} ta aksiyadan ${results.length} tasi topildi`+(fail?` (${fail} tasi yuklanmadi)`:"");
+const id=++run;
+const m=universe(),list=[...m.keys()];
+
+if(!list.length){
+$("msg").textContent="Aksiya tanlanmagan.";
+return;
 }
+
+const P={
+diff:+$("pDiff").value,
+h:+$("pH").value,
+win:Math.max(1,+$("pWin").value||3),
+rec:Math.max(1,+$("pRec").value||15),
+dist:Math.max(0,+$("pDist").value||2)
+};
+
+const weeks=Math.max(4,Math.min(520,Math.round(+$("lowWeeks").value||52)));
+const lowDist=Math.max(0,+$("lowDist").value||2);
+const par=Math.min(20,Math.max(1,+$("pPar").value||10));
+
+results=[];
+let done=0,fail=0,idx=0;
+$("pb").style.width="0%";
+render();
+
+$("msg").textContent="Skanerlash boshlandi...";
+
+async function worker(){
+while(idx<list.length&&id===run){
+const sym=list[idx++];
+try{
+let d,r;
+
+if(mode==="l"){
+d=await candles(sym,true,weeks);
+r=analyzeLow(d,weeks,lowDist);
+}else{
+d=await candles(sym,false);
+r=mode==="b"?analyzeBreakout(d,P):analyzePreBreakout(d);
+}
+
+if(r){
+results.push({sym,sec:m.get(sym),...r});
+render();
+}
+}catch(e){fail++;}
+
+done++;
+$("pb").style.width=done/list.length*100+"%";
+$("total").textContent=results.length;
+$("checked").textContent=done;
+$("errors").textContent=fail;
+$("msg").textContent=`Tekshirildi: ${done}/${list.length} · Topildi: ${results.length} · Xato: ${fail}`;
+}
+}
+
+await Promise.all(Array.from({length:par},()=>worker()));
+
+if(id===run){
+$("msg").textContent=`Tugadi ${new Date().toLocaleTimeString()}: ${done} ta tekshirildi, ${results.length} ta topildi, ${fail} ta xato.`;
+}
+}
+
 function render(){
-  const T=[["all","Hammasi"],["m","Minimumda"],["b","Breakout"]];
-  $("tabs").innerHTML="";
-  T.forEach(([k,t])=>{const b=document.createElement("button");b.className="chip"+(filter===k?" on":"");b.textContent=t;b.onclick=()=>{filter=k;render()};$("tabs").appendChild(b)});
-  const rows=results.filter(r=>filter==="all"||r.type===filter).sort((a,b)=>a.dist-b.dist);
-  $("out").innerHTML=rows.length?rows.map(r=>`<div class="card"><div><span class="sym"><a target="_blank" href="https://www.tradingview.com/chart/?symbol=${r.sym}">${r.sym}</a></span><span class="tag ${r.type}">${r.type==="b"?"Breakout":"Minimumda"}</span><div class="st">${r.sec}</div></div><div class="r">Narx: $${r.c.toFixed(2)}<br>Minimum: $${r.low.toFixed(2)} (${r.dist.toFixed(1)}%)<br>Maksimum: $${r.peak.toFixed(2)}</div></div>`).join(""):'<span class="st">Hozircha bu bo‘limda aksiya topilmadi.</span>';
+const tabs=mode==="b"?
+[["all","Hammasi"],["m","Minimumda"],["b","Breakout"]]:
+mode==="p"?
+[["all","Hammasi"],["p","Pre-Breakout"]]:
+[["all","Hammasi"],["l","Near-Low"]];
+
+if(!tabs.some(x=>x[0]===filter))filter="all";
+
+$("tabs").innerHTML="";
+tabs.forEach(([k,t])=>{
+const b=document.createElement("button");
+b.className="chip"+(filter===k?" on":"");
+b.textContent=t;
+b.onclick=()=>{filter=k;render();};
+$("tabs").appendChild(b);
+});
+
+const rows=results.filter(r=>filter==="all"||r.type===filter)
+.sort((a,b)=>a.dist-b.dist);
+
+$("total").textContent=results.length;
+
+if(!rows.length){
+$("out").innerHTML='<span class="st">Hozircha bu bo‘limda aksiya topilmadi.</span>';
+return;
 }
-function sched(){clearInterval(timer);if($("auto").checked)timer=setInterval(scan,300000)}
-$("auto").onchange=sched;$("go").onclick=scan;
-$("stop").onclick=()=>{run++;$("msg").textContent="To‘xtatildi."};
+
+$("out").innerHTML=rows.map(r=>{
+const label={b:"Breakout",m:"Minimumda",p:"Pre-Breakout",l:"Near-Low"}[r.type];
+
+let details="";
+if(r.type==="p"){
+details=`Qarshilikkacha: ${r.dist.toFixed(2)}%<br>Diapazon: ${r.range.toFixed(2)}%<br>Hajm: ${r.volume.toLocaleString()}`;
+}else if(r.type==="l"){
+details=`Davr: ${r.weeks} hafta<br>Minimumdan: ${r.dist.toFixed(2)}%`;
+}else{
+details=`Minimumdan: ${r.dist.toFixed(2)}%`;
+}
+
+return `<div class="card">
+<div>
+<span class="sym"><a target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(r.sym)}">${r.sym}</a></span>
+<span class="tag ${r.type}">${label}</span>
+<div class="st">${r.sec}</div>
+</div>
+<div class="r">
+Narx: $${r.c.toFixed(2)}<br>
+Minimum: $${r.low.toFixed(2)}<br>
+Qarshilik: $${r.peak.toFixed(2)}<br>
+${details}
+</div>
+</div>`;
+}).join("");
+}
+
+function sched(){
+clearInterval(timer);
+if($("auto").checked){
+timer=setInterval(()=>{
+if($("go").disabled)return;
+scan();
+},300000);
+}
+}
+
+$("auto").onchange=sched;
+$("go").onclick=scan;
+$("stop").onclick=()=>{
+run++;
+$("pb").style.width="0%";
+$("msg").textContent="Skanerlash to‘xtatildi.";
+};
+
 render();
 </script>
 </body>
